@@ -1,0 +1,29 @@
+metrics_to_run:
+  - custom_response_quality
+  - scuba_policy_and_safety
+  - no_payment_leak_check
+
+thresholds:
+  custom_response_quality: 4.0
+  scuba_policy_and_safety: 0.9
+  no_payment_leak_check: 1.0
+
+custom_metrics:
+  # Local LLM-as-judge (1-5 scale) for overall accuracy, relevance, and clarity.
+  - name: custom_response_quality
+    custom_function_file: response_quality.py
+
+  # Domain-specific LLM-as-judge (0-1 scale) for dive-safety, multi-agency
+  # certification rules, HITL gating, guided recovery, and no-payment compliance.
+  - name: scuba_policy_and_safety
+    custom_function_file: scuba_policy_metric.py
+
+  # Deterministic code check (0 or 1) ensuring zero payment credentials leak.
+  - name: no_payment_leak_check
+    custom_function_file: no_payment_leak_metric.py
+
+  - name: agent_turn_count
+    custom_function: |
+      def evaluate(instance):
+          turns = (instance.get("agent_data") or {}).get("turns", [])
+          return {'score': len(turns)}
